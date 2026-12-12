@@ -20,7 +20,11 @@ Built-in effects: solid, breathing, rainbow cycle, horizontal/vertical rainbow, 
 
 **Custom effects:** select individual keys or groups in the ISO keyboard view, create up to four overlapping zones with six RGB keyframes each, choose linear/hold transitions and looping/one-shot playback, and preview the result. Name and reuse each effect across lighting presets, then assign those presets to HE profiles. Once compatible schema-2 firmware is installed, changing these definitions is a USB configuration upload, not a new firmware flash. See the [German effect-editor walkthrough](docs/effect_editor_de.md) and [example](examples/custom-effects.json).
 
-## Start the editor on Windows
+## Standalone Windows executable
+
+The **Windows app** Actions workflow builds and startup-tests `HELightingProfiles.exe` on Windows x64. Download its artifact, unpack the ZIP and start the EXE without a Python installation. The package includes examples, source, licenses and SHA-256 checksums. See the [German EXE guide](docs/windows_exe_de.md). This packages the editor and does not flash firmware.
+
+## Start the editor with Python on Windows
 
 Install Python 3.10 or later with Tk support, then in PowerShell:
 
