@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from he_lighting.device import Device, GROUP, INFO, READ
-from he_lighting.model import BLOB_SIZE, defaults, encode
+from he_lighting.model import BLOB_SIZE, SCHEMA_VERSION, defaults, encode
 
 
 class FakeHandle:
@@ -30,7 +30,9 @@ class FakeHandle:
             return bytes([0xFF]) + bytes(31)
         response = bytearray(request[1:])
         if response[1] == INFO:
-            response[6:16] = b"HELP" + bytes([1, BLOB_SIZE, 0, 8, 255, 0])
+            response[6:16] = b"HELP" + bytes([SCHEMA_VERSION]) + BLOB_SIZE.to_bytes(2, "little") + bytes([8, 255, 1])
+            if self.mode == "old-schema":
+                response[10] = 1
             if self.mode == "unsupported-effect":
                 response[14] = 1
         elif response[1] == READ:
@@ -70,6 +72,29 @@ class DeviceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 device.upload(defaults())
             self.assertEqual(len(handle.writes), 1)
+            device.close()
+
+    def test_old_schema_rejected_before_transfer(self):
+        handle, module = self.device("old-schema")
+        with patch.dict(sys.modules, {"hid": module}):
+            with self.assertRaises(RuntimeError):
+                Device(b"fake")
+        self.assertTrue(handle.closed)
+        self.assertEqual(len(handle.writes), 1)
+
+    def test_custom_upload_transfers_and_persists_all_bytes(self):
+        from he_lighting.model import new_animation
+        config = defaults()
+        config["animations"] = [new_animation("Custom")]
+        config["profiles"][0].update(effect="custom", animation="Custom")
+        handle, module = self.device()
+        with patch.dict(sys.modules, {"hid": module}):
+            device = Device(b"fake")
+            device.upload(config)
+            frames = [frame[1:] for frame in handle.writes if frame[2] == 3]
+            blob = b"".join(frame[6:6+frame[5]] for frame in frames)
+            self.assertEqual(blob, encode(config))
+            self.assertEqual(handle.writes[-1][2], 5)
             device.close()
 
     def test_preview_does_not_save(self):
