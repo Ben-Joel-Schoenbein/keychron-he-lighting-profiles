@@ -18,6 +18,36 @@ static void command(hl_state_t *s, uint8_t *r, uint8_t cmd, unsigned offset, uns
 }
 
 int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "--validate-corpus")) {
+        FILE *input = fopen(argv[2], "rb");
+        uint8_t blob[HL_SIZE];
+        assert(input);
+        while (fread(blob, 1, HL_SIZE, input) == HL_SIZE) {
+            int expected = fgetc(input);
+            assert(expected == 0 || expected == 1);
+            assert(hl_validate(blob) == (expected != 0));
+        }
+        fclose(input);
+        return 0;
+    }
+    if (argc == 3 && !strcmp(argv[1], "--animation")) {
+        FILE *input = fopen(argv[2], "rb");
+        uint8_t blob[HL_SIZE];
+        assert(input && fread(blob, 1, HL_SIZE, input) == HL_SIZE);
+        assert(hl_validate(blob));
+        hl_state_t state;
+        hl_init(&state, blob);
+        uint8_t header[5], expected[HL_LED_COUNT][3], actual[HL_LED_COUNT][3];
+        while (fread(header, 1, 5, input) == 5) {
+            uint32_t elapsed = (uint32_t)header[1] | ((uint32_t)header[2] << 8) |
+                ((uint32_t)header[3] << 16) | ((uint32_t)header[4] << 24);
+            assert(fread(expected, 1, sizeof(expected), input) == sizeof(expected));
+            assert(hl_render(&state, header[0], elapsed, actual));
+            assert(!memcmp(expected, actual, sizeof(actual)));
+        }
+        fclose(input);
+        return 0;
+    }
     assert(argc == 2);
     uint8_t fixture[HL_SIZE], r[32] = {0};
     FILE *f = fopen(argv[1], "rb");
