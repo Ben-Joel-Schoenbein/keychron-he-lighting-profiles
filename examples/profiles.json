@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "name": "Office",
+      "effect": "solid",
+      "hsv": [
+        24,
+        60,
+        255
+      ],
+      "brightness": 160,
+      "speed": 128,
+      "enabled": true
+    },
+    {
+      "name": "Gaming",
+      "effect": "breathing",
+      "hsv": [
+        0,
+        255,
+        255
+      ],
+      "brightness": 220,
+      "speed": 160,
+      "enabled": true
+    },
+    {
+      "name": "Rainbow",
+      "effect": "rainbow_horizontal",
+      "hsv": [
+        0,
+        255,
+        255
+      ],
+      "brightness": 180,
+      "speed": 90,
+      "enabled": true
+    }
+  ],
+  "bindings": {
+    "1": "Office",
+    "2": "Gaming",
+    "3": "Rainbow"
+  }
+}
