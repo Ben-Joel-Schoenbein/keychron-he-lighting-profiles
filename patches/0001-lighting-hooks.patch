@@ -1,0 +1,31 @@
+--- a/keyboards/keychron/common/keychron_raw_hid.c
++++ b/keyboards/keychron/common/keychron_raw_hid.c
+@@ -129,6 +129,14 @@
+ }
+ 
+ bool kc_raw_hid_rx(uint8_t src, uint8_t *data, uint8_t length) {
++#ifdef HE_LIGHTING_ENABLE
++    if (length == 32 && data[0] == 0xB0) {
++        extern void hl_qmk_receive(uint8_t *data, uint8_t length);
++        hl_qmk_receive(data, length);
++        kc_raw_hid_send(src, data, length);
++        return true;
++    }
++#endif
+ #    if defined(ANANLOG_MATRIX) && defined(VIA_ENABLE)
+     if (src == RAW_HID_SRC_USB && data[0] == id_get_keyboard_value && data[1] == id_switch_matrix_state) {
+         send_analog_matrix(data, length);
+--- a/keyboards/keychron/common/analog_matrix/profile.c
++++ b/keyboards/keychron/common/analog_matrix/profile.c
+@@ -413,6 +413,11 @@
+             }
+ 
+             if (!rgb_matrix_is_enabled()) rgb_matrix_disable_noeeprom();
++#        ifdef HE_LIGHTING_ENABLE
++            /* The stock indicator restored global RGB settings: reapply the HE assignment. */
++            extern void hl_qmk_invalidate(void);
++            hl_qmk_invalidate();
++#        endif
+ #    endif
+         } else {
+             pro_ind_timer = timer_read32();
