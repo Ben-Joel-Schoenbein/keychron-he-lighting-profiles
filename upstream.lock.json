@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/Keychron/qmk_firmware.git",
+  "branch": "2025q3",
+  "commit": "57e682caa0a821e6de1b589e6f983f266151ab02",
+  "reference_target": "keychron/k10_he/iso",
+  "hardware_verified": false,
+  "hardware_note": "Reference target only. K10 HE ISO Ultra-Fast hardware compatibility is unconfirmed."
+}

@@ -1,0 +1,12 @@
+.work/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.bin
+*.elf
+.idea/
+.vscode/
+local-profiles.json

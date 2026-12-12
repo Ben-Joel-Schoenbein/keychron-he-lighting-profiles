@@ -1,0 +1,2 @@
+# A unified diff encodes unchanged blank lines with a single context space.
+*.patch -whitespace
