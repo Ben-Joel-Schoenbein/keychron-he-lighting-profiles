@@ -247,7 +247,7 @@ class Editor:
     def save(self):
         if not self.apply():
             return
-        filename = filedialog.asksaveasfilename(parent=self.root, initialfile=self.filename.name,
+        filename = filedialog.asksaveasfilename(parent=self.root, initialfile=self.filename.name, initialdir=str(self.filename.parent.resolve()),
                                                defaultextension=".json", filetypes=[("JSON", "*.json")])
         if filename:
             try:
