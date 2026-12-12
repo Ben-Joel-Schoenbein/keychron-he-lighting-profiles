@@ -6,9 +6,13 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from he_lighting.keyboard import verify_upstream
+
 LOCK = ROOT / "upstream.lock.json"
 
 
@@ -70,11 +74,12 @@ def prepare(lock, destination, source=None, submodules=False):
     run("git", "checkout", "--detach", lock["commit"], cwd=destination)
     if run("git", "rev-parse", "HEAD", cwd=destination, capture=True) != lock["commit"]:
         raise ValueError("Unexpected checkout revision")
+    verify_upstream(destination / "keyboards/keychron/k10_he/iso")
     keymaps = destination / "keyboards" / lock["reference_target"] / "keymaps"
     keymap = keymaps / "he_lighting"
     original = keymaps / "keychron"
     code = (original / "keymap.c").read_text(encoding="utf-8")
-    for hook in ("keyboard_post_init_user(", "housekeeping_task_user("):
+    for hook in ("keyboard_post_init_user(", "housekeeping_task_user(", "rgb_matrix_indicators_user("):
         if hook in code:
             raise ValueError(f"Upstream already uses {hook}; merge the user hooks manually")
     dispatcher = (destination / "keyboards/keychron/common/keychron_raw_hid.c").read_text(encoding="utf-8")
