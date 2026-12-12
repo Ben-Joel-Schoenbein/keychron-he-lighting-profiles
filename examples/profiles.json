@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "profiles": [
     {
       "name": "Office",
@@ -42,5 +42,6 @@
     "1": "Office",
     "2": "Gaming",
     "3": "Rainbow"
-  }
+  },
+  "animations": []
 }
