@@ -1,0 +1,51 @@
+name: Windows app
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'tools/windows_entry.py'
+      - 'tools/build_windows.py'
+      - 'pyproject.toml'
+      - 'examples/**'
+      - 'docs/windows_exe_de.md'
+      - 'LICENSE'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tools/windows_entry.py'
+      - 'tools/build_windows.py'
+      - 'pyproject.toml'
+      - 'examples/**'
+      - 'docs/windows_exe_de.md'
+      - 'LICENSE'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install application and pinned packaging tools
+        run: python -m pip install -e ".[device]" "hidapi==0.16.0" "pyinstaller==6.22.3"
+      - name: Exercise native Windows GUI
+        run: python tools/gui_smoke.py
+      - name: Build and test the frozen executable
+        run: python tools/build_windows.py
+      - name: Upload Windows editor and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: HE-Lighting-Profiles-Windows-x64
+          path: .work/windows-package/*
+          if-no-files-found: error
+          retention-days: 30
